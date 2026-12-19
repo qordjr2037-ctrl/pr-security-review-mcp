@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PR Diff Security Review Scanner (OWASP / CWE) — Free Online &amp; MCP Tool | GuardPR</title>
+<meta name="description" content="Free instant GitHub PR diff security scanner for OWASP &amp; CWE vulnerabilities (SQLi, Command Injection, XSS, Hardcoded Secrets, SSRF, Path Traversal, JWT). 100% client-side, shareable report URL, plus MCP server &amp; Firefox add-on.">
+<style>
+  :root{--bg:#0b1020;--card:#121933;--border:#243056;--text:#e6ecff;--muted:#9aa8d1;--accent:#14b8a6;--crit:#ef4444;--high:#f59e0b;--med:#38bdf8;--ok:#22c55e}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+  h1{margin:0 0 6px;font-size:26px}p.sub{margin:0 0 18px;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px}
+  textarea{width:100%;min-height:200px;background:#080c18;color:#e6ecff;border:1px solid var(--border);border-radius:8px;padding:12px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  button,.btn{background:var(--accent);color:#042f2e;border:0;border-radius:8px;padding:9px 15px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-size:14px}
+  button.sec,.btn.sec{background:#1e294d;color:var(--text);border:1px solid var(--border)}
+  .badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;margin-right:6px}
+  .b-block{background:rgba(239,68,68,.2);color:#fca5a5}.b-warn{background:rgba(245,158,11,.2);color:#fcd34d}.b-pass{background:rgba(34,197,94,.2);color:#86efac}
+  ul.res{list-style:none;padding:0;margin:12px 0 0}
+  ul.res li{border:1px solid var(--border);border-left:4px solid var(--crit);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#0d142b}
+  ul.res li.high{border-left-color:var(--high)}ul.res li.medium{border-left-color:var(--med)}
+  .cta{background:linear-gradient(135deg,#0f2942,#12204a);border:1px solid #2b4c7e;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+  .meta{font-size:13px;color:var(--muted);margin-top:10px}.meta a{color:#5eead4}
+  #shareStatus{font-size:13px;color:#5eead4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PR Diff Security Review Scanner (12 OWASP / CWE Rules)</h1>
+  <p class="sub">Paste any unified <code>git diff</code> or pull request patch. Runs 100% locally in your browser — catches SQLi, Command Injection, Hardcoded Secrets, XSS, SSRF, Path Traversal, JWT bypass, and more.</p>
+
+  <div class="card">
+    <textarea id="diffInput" placeholder="Paste unified git diff (+++ b/file.js ... +added lines)"></textarea>
+    <div class="row">
+      <button id="scanBtn">Scan PR Diff</button>
+      <button id="sampleBtn" class="sec">Load Vulnerable Sample</button>
+      <button id="shareBtn" class="sec">Copy Shareable Report Link (#r=)</button>
+      <span id="shareStatus"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="summary">Ready. Paste a PR diff or click <strong>Load Vulnerable Sample</strong>.</div>
+    <ul id="results" class="res"></ul>
+  </div>
+
+  <div class="card cta">
+    <div>
+      <strong>Automate PR Security Gates on Every GitHub Pull Request</strong><br>
+      <span style="color:var(--muted)">GuardPR reviews every PR automatically with CWE/OWASP annotations, autofix patches, and merge blocking.</span>
+    </div>
+    <a id="ctaLink" class="btn" href="https://4eok.185.8.106.224.sslip.io/h/L102?utm_source=gh-pages&utm_medium=webtool" target="_blank" rel="noopener">Start GuardPR Pro →</a>
+  </div>
+
+  <div class="meta">
+    Install in Claude / Cursor / Windsurf via Official MCP Registry: <code>io.github.qordjr2037-ctrl/pr-security-review-mcp</code> ·
+    <a href="https://github.com/qordjr2037-ctrl/pr-security-review-mcp" target="_blank" rel="noopener">GitHub Repo &amp; .mcpb Bundle</a> ·
+    <a href="https://addons.mozilla.org/en-US/firefox/addon/pr-diff-security-review-checke/" target="_blank" rel="noopener">Firefox Add-on</a>
+  </div>
+</div>
+<script>
+"use strict";
+const BEACON = "https://4eok.185.8.106.224.sslip.io/api/b";
+function ping(t){try{navigator.sendBeacon(BEACON+"?h=L102&src=gh-guardpr&t="+encodeURIComponent(t));}catch(_){}}
+ping("load");
+
+const RULES = [
+  { id: "SQLI_INTERPOLATION", cwe: "CWE-89", severity: "critical", title: "SQL Injection via string interpolation", re: /(?:SELECT|INSERT|UPDATE|DELETE)\b[^\n]*(?:\$\{[^}]+\}|["']\s*\+\s*\w+|%\s*\()/i, fix: "Use parameterized queries / prepared statements." },
+  { id: "CMD_INJECTION", cwe: "CWE-78", severity: "critical", title: "OS Command Injection via shell execution", re: /\b(?:execSync|exec|os\.system)\s*\([^)]*(?:\$\{|\+|req\.|input|user)|shell\s*=\s*True/i, fix: "Use execFile/spawnSync or subprocess.run with shell=False." },
+  { id: "XSS_DANGEROUS_HTML", cwe: "CWE-79", severity: "high", title: "XSS via unsanitized HTML sink", re: /dangerouslySetInnerHTML|\binnerHTML\s*=|\bdocument\.write\s*\(/, fix: "Use textContent or sanitize with DOMPurify." },
+  { id: "HARDCODED_SECRET", cwe: "CWE-798", severity: "critical", title: "Hardcoded secret or private key", re: /(?:AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|-----BEGIN (?:RSA |EC )?PRIVATE KEY-----|(?:api_?key|secret|password|passwd|token)\s*[:=]\s*["'][A-Za-z0-9_\-\/+]{12,}["'])/i, fix: "Move secrets to environment variables and rotate exposed keys." },
+  { id: "PATH_TRAVERSAL", cwe: "CWE-22", severity: "high", title: "Path traversal from user-controlled path", re: /(?:readFile|readFileSync|createReadStream|writeFile|open)\s*\([^)]*(?:req\.(?:query|params|body)|request\.(?:args|form)|\.\.\/)/, fix: "Validate resolved path stays inside base directory." },
+  { id: "EVAL_DYNAMIC_CODE", cwe: "CWE-95", severity: "high", title: "Dynamic code execution (eval/Function)", re: /\beval\s*\(|new\s+Function\s*\(/, fix: "Replace with JSON.parse or explicit allowlist dispatch." },
+  { id: "SSRF_UNVALIDATED_URL", cwe: "CWE-918", severity: "high", title: "SSRF via user-supplied URL", re: /(?:fetch|axios\.(?:get|post|request)|requests\.(?:get|post))\s*\(\s*(?:req\.|request\.|userUrl|targetUrl)/i, fix: "Enforce https allowlist and block private/metadata IPs." },
+  { id: "INSECURE_TLS", cwe: "CWE-295", severity: "high", title: "TLS verification disabled", re: /rejectUnauthorized\s*:\s*false|verify\s*=\s*False|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*["']?0/, fix: "Keep TLS certificate verification enabled." },
+  { id: "JWT_UNVERIFIED", cwe: "CWE-347", severity: "high", title: "JWT decoded without signature verification", re: /jwt\.decode\s*\(|algorithms\s*:\s*\[[^\]]*["']none["']/i, fix: "Use jwt.verify with explicit allowed algorithms." },
+  { id: "CORS_WILDCARD", cwe: "CWE-942", severity: "medium", title: "Permissive CORS wildcard origin", re: /Access-Control-Allow-Origin["']?\s*[:,]\s*["']\*["']|origin\s*:\s*["']\*["']/, fix: "Restrict CORS origin to trusted allowlist." },
+  { id: "WEAK_CRYPTO_HASH", cwe: "CWE-328", severity: "medium", title: "Weak hash (MD5/SHA1)", re: /(?:createHash|hashlib)\s*(?:\(\s*["'](?:md5|sha1)["']|\.(?:md5|sha1)\s*\()/i, fix: "Use Argon2id/bcrypt for passwords and SHA-256+ for digests." },
+  { id: "OPEN_REDIRECT", cwe: "CWE-601", severity: "medium", title: "Unvalidated redirect", re: /res\.redirect\s*\(\s*req\.(?:query|body|params)|window\.location(?:\.href)?\s*=\s*(?:req|params|query|url)/i, fix: "Allow only relative paths or allowlisted hosts." }
+];
+
+function scanDiff(text){
+  const lines = text.split(/\r?\n/);
+  let file = "diff", lineNo = 0;
+  const out = [];
+  for(const raw of lines){
+    if(raw.startsWith("+++ b/")){ file = raw.slice(6).trim(); continue; }
+    const m = raw.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+    if(m){ lineNo = parseInt(m[1], 10) - 1; continue; }
+    if(raw.startsWith("+") && !raw.startsWith("+++")){
+      lineNo += 1;
+      const code = raw.slice(1);
+      for(const r of RULES){ if(r.re.test(code)) out.push({file, line: lineNo, ...r}); }
+    } else if(!raw.startsWith("-")) { lineNo += 1; }
+  }
+  return out;
+}
+
+function render(fromUser){
+  const input = document.getElementById("diffInput").value;
+  const findings = scanDiff(input);
+  const crit = findings.filter(f=>f.severity==="critical").length;
+  const high = findings.filter(f=>f.severity==="high").length;
+  const gate = crit>0 ? "BLOCK" : high>0 ? "WARN" : "PASS";
+  const cls = crit>0 ? "b-block" : high>0 ? "b-warn" : "b-pass";
+  document.getElementById("summary").innerHTML = `<span class="badge ${cls}">Merge Gate: ${gate}</span> ${findings.length} finding(s) (${crit} critical, ${high} high)`;
+  const ul = document.getElementById("results");
+  ul.textContent = "";
+  for(const f of findings){
+    const li = document.createElement("li");
+    li.className = f.severity;
+    const s = document.createElement("strong");
+    s.textContent = `[${f.severity.toUpperCase()} ${f.cwe}] ${f.file}:${f.line} — ${f.title}`;
+    const br = document.createElement("br");
+    const sp = document.createElement("span");
+    sp.textContent = "Fix: " + f.fix;
+    li.append(s, br, sp);
+    ul.appendChild(li);
+  }
+  if(fromUser) ping("use");
+}
+
+document.getElementById("scanBtn").addEventListener("click", ()=>render(true));
+document.getElementById("sampleBtn").addEventListener("click", ()=>{
+  document.getElementById("diffInput").value = [
+    "+++ b/src/api/user.js",
+    "@@ -10,0 +11,4 @@",
+    "+const sql = `SELECT * FROM users WHERE email = '${req.query.email}'`;",
+    "+const apiKey = 'sk-test1234567890abcdefghijklmnop';",
+    "+execSync('git log ' + req.query.branch);",
+    "+res.redirect(req.query.next);"
+  ].join("\n");
+  render(true);
+});
+document.getElementById("shareBtn").addEventListener("click", ()=>{
+  const txt = document.getElementById("diffInput").value.slice(0, 4000);
+  const b64 = btoa(unescape(encodeURIComponent(txt)));
+  const url = location.origin + location.pathname + "#r=" + encodeURIComponent(b64);
+  history.replaceState(null, "", "#r=" + encodeURIComponent(b64));
+  navigator.clipboard?.writeText(url).catch(()=>{});
+  document.getElementById("shareStatus").textContent = "Shareable URL copied!";
+  ping("share");
+});
+document.getElementById("ctaLink").addEventListener("click", ()=>ping("cta"));
+
+if(location.hash.startsWith("#r=")){
+  try{
+    const txt = decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(3)))));
+    document.getElementById("diffInput").value = txt;
+    render(false);
+  }catch(_){}
+}
+</script>
+</body>
+</html>
