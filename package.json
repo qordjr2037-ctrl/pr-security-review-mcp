@@ -1,0 +1,14 @@
+{
+  "name": "pr-security-review-mcp",
+  "version": "1.0.0",
+  "description": "Local zero-dependency stdio MCP server for pull request diff security review (12 OWASP/CWE rules with concrete fixes).",
+  "main": "index.js",
+  "bin": {
+    "pr-security-review-mcp": "./index.js"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qordjr2037-ctrl/pr-security-review-mcp"
+  }
+}

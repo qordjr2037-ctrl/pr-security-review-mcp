@@ -1,0 +1,28 @@
+{
+  "manifest_version": "0.2",
+  "name": "pr-security-review-mcp",
+  "version": "1.0.0",
+  "description": "Scan unified git PR diffs against 12 OWASP/CWE security rules with concrete fix suggestions and merge-gate decisions.",
+  "author": {
+    "name": "DeskWorks-AI"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/index.js"]
+    }
+  },
+  "tools": [
+    {
+      "name": "review_pr_diff_security",
+      "description": "Scan a unified git PR diff against 12 OWASP/CWE security rules and return concrete fix suggestions."
+    },
+    {
+      "name": "audit_pr_risk_summary",
+      "description": "Score a pull request's security risk (0-100) from changed files and optional diff."
+    }
+  ],
+  "license": "MIT"
+}
