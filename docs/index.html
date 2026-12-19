@@ -122,8 +122,17 @@ function scanDiff(text){
   return out;
 }
 
+const DEFAULT_DIFF = [
+  "+++ b/src/auth.ts",
+  "+const sql = `SELECT * FROM users WHERE email = '${req.query.email}'`;",
+  "+const apiKey = 'sk-test1234567890abcdefghijklmnop';",
+  "+execSync('git log ' + req.query.branch);",
+  "+res.redirect(req.query.next);"
+].join("\n");
 function render(fromUser){
-  const input = document.getElementById("diffInput").value;
+  const diffEl = document.getElementById("diffInput");
+  if (!diffEl.value.trim()) diffEl.value = DEFAULT_DIFF;
+  const input = diffEl.value;
   const findings = scanDiff(input);
   const crit = findings.filter(f=>f.severity==="critical").length;
   const high = findings.filter(f=>f.severity==="high").length;
@@ -174,7 +183,10 @@ if(location.hash.startsWith("#r=")){
     const txt = decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(3)))));
     document.getElementById("diffInput").value = txt;
     render(false);
-  }catch(_){}
+  }catch(_){ document.getElementById("diffInput").value = DEFAULT_DIFF; render(false); }
+}else{
+  if(!document.getElementById("diffInput").value.trim()) document.getElementById("diffInput").value = DEFAULT_DIFF;
+  render(false);
 }
 </script>
 
