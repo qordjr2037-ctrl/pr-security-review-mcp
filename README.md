@@ -1,5 +1,7 @@
 # pr-security-review-mcp
 
+> **[Try Free Online PR Diff Security Checker (Zero Install)](https://qordjr2037-ctrl.github.io/pr-security-review-mcp/)** — paste any `git diff` in your browser for instant 12-rule OWASP/CWE security review & fix suggestions, or [get a 1-click free GuardPR repo audit](https://4eok.185.8.106.224.sslip.io/h/L102?utm_source=github-readme).
+
 Local, zero-dependency stdio MCP server for **pull request diff security review** with 12 OWASP/CWE rules, concrete fix suggestions, and merge-gate decisions (`BLOCK` / `WARN` / `PASS`).
 
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-pr--security--review--mcp-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=pr-review)
